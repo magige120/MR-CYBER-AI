@@ -49,6 +49,18 @@ jobs:
             echo "Existing debug keystore restored."
           fi
 
+      - name: Verify debug keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            echo "ERROR: debug.keystore not found!"
+            exit 1
+          fi
+
+          keytool -list -v \
+            -keystore debug.keystore \
+            -alias androiddebugkey \
+            -storepass android
+
       - name: Build Debug APK
         run: gradle assembleDebug
 
@@ -58,4 +70,3 @@ jobs:
           name: MR-CYBER-AI-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
