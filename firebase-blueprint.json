@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User-scoped account preferences and active multi-device client metadata. Minimizes PII; email is read from Firebase Auth directly.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Display name shown inside MR CYBER AI." },
+        "preferredLanguage": { "type": "string", "enum": ["AUTO", "EN", "SW", "BILINGUAL"], "description": "Preferred conversation language mode." },
+        "activeClient": { "type": "string", "description": "Client platform identifier (android, tablet, windows, web)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "preferredLanguage", "activeClient", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Shared multi-device conversation thread header.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Conversation title (1..120 chars)." },
+        "moduleId": { "type": "string", "description": "Active module contract ID (e.g. personal_assistant)." },
+        "languageMode": { "type": "string", "enum": ["AUTO", "EN", "SW", "BILINGUAL"] },
+        "lastMessagePreview": { "type": "string", "description": "Truncated snippet of most recent message." },
+        "messageCount": { "type": "integer", "description": "Count of messages in thread." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "moduleId", "languageMode", "lastMessagePreview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single message turn inside a conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "conversationId": { "type": "string", "description": "Parent conversation document ID." },
+        "role": { "type": "string", "enum": ["USER", "MODEL"] },
+        "content": { "type": "string", "description": "Message text content." },
+        "modelName": { "type": "string", "description": "Optional AI model identifier for model messages." },
+        "languageHint": { "type": "string", "description": "Optional language tag." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "conversationId", "role", "content", "createdAt"]
+    },
+    "KnowledgeEntry": {
+      "title": "KnowledgeEntry",
+      "description": "User-authored personal knowledge note synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Note title (1..120 chars)." },
+        "content": { "type": "string", "description": "Note body (1..12000 chars)." },
+        "category": { "type": "string", "enum": ["GENERAL", "FOREX", "CYBERSECURITY", "RADIOLOGY", "RESEARCH", "VISION"] },
+        "language": { "type": "string", "enum": ["EN", "SW", "BILINGUAL"] },
+        "tags": { "type": "array", "description": "Bounded list of up to 8 short tag strings." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "content", "category", "language", "tags", "createdAt", "updatedAt"]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "User-scoped action item synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Task title (1..140 chars)." },
+        "notes": { "type": "string", "description": "Optional notes (0..2000 chars)." },
+        "completed": { "type": "boolean", "description": "Completion state." },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "notes", "completed", "priority", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile and sync settings."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Per-user conversation threads shared across devices."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Ordered turns belonging to a user's conversation."
+    },
+    "/users/{userId}/knowledge/{entryId}": {
+      "schema": { "$ref": "#/entities/KnowledgeEntry" },
+      "description": "Per-user Knowledge Library notes."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskItem" },
+      "description": "Per-user task items."
+    }
+  }
+}

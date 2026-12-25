@@ -1,0 +1,6 @@
+{
+  "name": "MR CYBER AI",
+  "description": "Personal multi-device AI assistant foundation with English and Swahili Gemini chat, modular specialist hub, knowledge library, tasks, and secure cross-device cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
