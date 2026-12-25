@@ -1,3 +1,4 @@
+
 name: MR CYBER AI Android Build
 
 on:
@@ -25,8 +26,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
-        - name: Generate debug keystore
-          run: |
+
+      - name: Restore debug keystore
+        uses: actions/cache@v4
+        with:
+          path: debug.keystore
+          key: mr-cyber-ai-debug-keystore-v1
+
+      - name: Generate debug keystore if missing
+        run: |
+          if [ ! -f debug.keystore ]; then
             keytool -genkeypair -v \
               -keystore debug.keystore \
               -storepass android \
@@ -36,6 +45,10 @@ jobs:
               -keysize 2048 \
               -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
+          else
+            echo "Existing debug keystore restored."
+          fi
+
       - name: Build Debug APK
         run: gradle assembleDebug
 
